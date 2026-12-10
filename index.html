@@ -3,375 +3,212 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>Imbas Wajah - Kehadiran Pekerja</title>
+  <title>Imbas Wajah Pantas</title>
   <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: #0f172a; color: #f8fafc; display: flex; flex-direction: column; min-height: 100vh; }
-    .header { padding: 14px 16px; background: #1e293b; border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; }
-    .header h1 { margin: 0; font-size: 16px; letter-spacing: 0.3px; }
-    .admin-link { color: #e2e8f0; font-size: 12px; font-weight: 700; text-decoration: none; border: 1px solid #475569; background: #0f172a; padding: 6px 10px; border-radius: 8px; }
-    .clock-live { text-align: center; font-size: 28px; font-weight: 800; color: #38bdf8; padding: 8px 0 2px; font-variant-numeric: tabular-nums; }
-    .main { flex: 1; max-width: 480px; width: 100%; margin: 0 auto; padding: 12px 14px 24px; display: flex; flex-direction: column; gap: 10px; }
-    .status-bar { padding: 9px 12px; border-radius: 10px; font-size: 13px; text-align: center; font-weight: 600; line-height: 1.38; }
-    .st-wait { background: #334155; color: #fde047; }
-    .st-ok { background: #064e3b; color: #6ee7b7; border: 1px solid #059669; }
-    .st-err { background: #7f1d1d; color: #fca5a5; border: 1px solid #dc2626; }
-    .camera-wrap { position: relative; width: 100%; aspect-ratio: 3/4; max-height: 360px; background: #000; border-radius: 16px; overflow: hidden; border: 3px solid #334155; }
+    body { margin: 0; background: #0f172a; color: #f8fafc; min-height: 100vh; display: flex; flex-direction: column; }
+    .top { background: #1e293b; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
+    .top h1 { margin: 0; font-size: 16px; }
+    .top a { color: #38bdf8; text-decoration: none; font-size: 13px; font-weight: 700; }
+    .clock { text-align: center; font-size: 30px; font-weight: 800; color: #38bdf8; padding: 8px 0 2px; font-variant-numeric: tabular-nums; }
+    .wrap { max-width: 460px; width: 100%; margin: 0 auto; padding: 10px 14px 24px; display: flex; flex-direction: column; gap: 10px; }
+    .st { padding: 8px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; text-align: center; }
+    .wait { background: #334155; color: #fde047; }
+    .ok { background: #064e3b; color: #6ee7b7; }
+    .err { background: #7f1d1d; color: #fca5a5; }
+    .cam-box { position: relative; width: 100%; aspect-ratio: 3/4; max-height: 350px; background: #000; border-radius: 14px; overflow: hidden; border: 2px solid #334155; }
     video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
-    .face-guide { position: absolute; inset: 14% 20%; border: 2px dashed rgba(56, 189, 248, 0.75); border-radius: 50%; pointer-events: none; }
-    .btn-row { display: flex; gap: 12px; margin-top: 4px; }
-    .btn { flex: 1; padding: 17px 10px; border: none; border-radius: 12px; font-size: 16px; font-weight: 800; color: #fff; cursor: pointer; }
+    .btn { width: 100%; padding: 16px; border: none; border-radius: 12px; font-size: 17px; font-weight: 800; background: #16a34a; color: #fff; cursor: pointer; }
     .btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    .btn-masuk { background: #16a34a; }
-    .btn-keluar { background: #ea580c; }
-    .btn-retry { background: #0284c7; padding: 8px 14px; font-size: 13px; border-radius: 8px; border: none; color: #fff; font-weight: bold; margin-top: 6px; cursor: pointer; }
-    .help-box { font-size: 12px; color: #cbd5e1; background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 10px 12px; line-height: 1.45; }
-    .result-card { background: #ecfdf5; color: #064e3b; border-radius: 14px; padding: 16px; border: 3px solid #10b981; display: none; }
-    .result-card h2 { margin: 0 0 8px 0; font-size: 18px; color: #047857; }
-    .result-item { font-size: 14px; margin: 5px 0; }
+    .res { background: #ecfdf5; color: #064e3b; border-radius: 12px; padding: 14px; display: none; font-size: 14px; line-height: 1.5; }
   </style>
 </head>
 <body>
-
-<div class="header">
-  <h1>KEHADIRAN PEKERJA</h1>
-  <a class="admin-link" href="./admin.html">🔐 Admin</a>
+<div class="top">
+  <h1>IMBAS WAJAH PEKERJA</h1>
+  <a href="./admin.html">🔐 Admin</a>
 </div>
+<div class="clock" id="clock">--:--:--</div>
+<div class="wrap">
+  <div id="stCam" class="st wait">⏳ Kamera...</div>
+  <div id="stFace" class="st wait">⏳ Model &amp; data wajah...</div>
+  <div id="stGps" class="st wait">📍 GPS...</div>
 
-<div class="clock-live" id="liveClock">--:--:--</div>
-
-<div class="main">
-  <div id="camStatus" class="status-bar st-wait">⏳ 1/3 Memulakan kamera hadapan...</div>
-  <div id="modelStatus" class="status-bar st-wait">⏳ 2/3 Memuatkan sistem pengecaman wajah...</div>
-  <div id="gpsStatus" class="status-bar st-wait">📍 3/3 Mengesan lokasi GPS...</div>
-
-  <div class="camera-wrap">
+  <div class="cam-box">
     <video id="video" autoplay muted playsinline></video>
-    <div class="face-guide"></div>
   </div>
 
-  <div class="btn-row">
-    <button id="btnMasuk" class="btn btn-masuk" onclick="submitClock('MASUK')" disabled>✅ MASUK KERJA</button>
-    <button id="btnKeluar" class="btn btn-keluar" onclick="submitClock('KELUAR')" disabled>🚪 KELUAR KERJA</button>
-  </div>
-
-  <div id="resultCard" class="result-card"></div>
-
-  <div class="help-box">
-    <b>Panduan:</b> Pastikan dibuka dalam <b>Chrome</b> atau <b>Safari</b> serta <b>Camera</b> dan <b>Location</b> dibenarkan.
-  </div>
+  <button id="btnScan" class="btn" onclick="doScan()" disabled>✅ IMBAS &amp; REKOD KEHADIRAN</button>
+  <div id="resBox" class="res"></div>
 </div>
 
 <script>
-  const API_BASE = "/api";
-  const MODEL_URLS = [
-    "https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@master/weights",
-    "https://raw.githubusercontent.com/justadudewhohacks/face-api.js/master/weights"
-  ];
-  const CACHE_KEY = "faceprint_emp_cache_v1";
-  const CACHE_TTL_MS = 12 * 60 * 60 * 1000;
+  const GAS_URL = "https://script.google.com/macros/s/AKfycbwUYEn3ktuyRZbxeS4iFbOd9u-_1N6egt8MKXRl5MDM7192vQLsTwrm_GmSC6Ot9xZxqQ/exec";
+  const MODEL_URL = "https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@master/weights";
+  const CACHE_KEY = "fast_face_emp_v1";
 
-  let registeredEmployees = [];
-  let currentCoords = null;
-  let isCameraOk = false;
-  let isModelOk = false;
-  let activeStream = null;
-  let gpsWatchId = null;
+  let employees = [];
+  let coords = null;
+  let camOk = false;
+  let faceOk = false;
 
   setInterval(() => {
-    document.getElementById("liveClock").innerText = new Date().toLocaleTimeString("ms-MY", { hour12: false });
+    document.getElementById("clock").innerText = new Date().toLocaleTimeString("ms-MY", { hour12: false });
   }, 1000);
 
-  function releaseStream(stream) {
-    if (!stream || !stream.getTracks) return;
-    stream.getTracks().forEach(t => {
-      try { t.stop(); } catch (_) {}
-    });
+  function checkReady() {
+    document.getElementById("btnScan").disabled = !(camOk && faceOk && coords);
   }
 
-  async function initFrontCamera() {
-    const camEl = document.getElementById("camStatus");
+  async function initCam() {
+    const el = document.getElementById("stCam");
     const video = document.getElementById("video");
-    isCameraOk = false;
-    updateButtons();
-
-    releaseStream(activeStream);
-    activeStream = null;
-
-    camEl.className = "status-bar st-wait";
-    camEl.innerText = "⏳ 1/3 Memulakan kamera hadapan...";
-
-    const constraintsList = [
-      { video: { facingMode: { exact: "user" }, width: { ideal: 640 }, height: { ideal: 480 } }, audio: false },
-      { video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false },
-      { video: { facingMode: "user" }, audio: false },
-      { video: true, audio: false }
-    ];
-
-    let stream = null;
-    let lastErr = null;
-    for (const c of constraintsList) {
-      try {
-        stream = await navigator.mediaDevices.getUserMedia(c);
-        break;
-      } catch (e) {
-        lastErr = e;
-      }
-    }
-
-    if (!stream) {
-      camEl.className = "status-bar st-err";
-      camEl.innerHTML = `❌ Gagal kamera (${lastErr?.name || "Error"}): ${lastErr?.message || ""}<br><button class="btn-retry" onclick="initFrontCamera()">🔄 Cuba Semula</button>`;
-      return;
-    }
-
-    activeStream = stream;
-    video.srcObject = stream;
-    video.setAttribute("playsinline", "true");
-    video.setAttribute("webkit-playsinline", "true");
-    video.muted = true;
-    await video.play();
-
-    isCameraOk = true;
-    camEl.className = "status-bar st-ok";
-    camEl.innerText = "✅ 1/3 Kamera Hadapan Aktif";
-    updateButtons();
-  }
-
-  function readCachedEmployees() {
     try {
-      const raw = localStorage.getItem(CACHE_KEY);
-      if (!raw) return null;
-      const parsed = JSON.parse(raw);
-      if (!parsed || !Array.isArray(parsed.list) || !parsed.savedAt) return null;
-      if (Date.now() - parsed.savedAt > CACHE_TTL_MS) return null;
-      return parsed.list;
-    } catch (_) {
-      return null;
-    }
-  }
-
-  function writeCachedEmployees(list) {
-    try {
-      localStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: Date.now(), list }));
-    } catch (_) {}
-  }
-
-  async function fetchEmployeesFromServer() {
-    const resp = await fetch(`${API_BASE}?action=getEmployees&t=${Date.now()}`, { method: "GET" });
-    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-    const res = await resp.json();
-    if (!res.success) throw new Error(res.message || "Gagal ambil data pekerja");
-    return Array.isArray(res.employees) ? res.employees : [];
-  }
-
-  async function loadFaceModelsWithFallback() {
-    let lastErr = null;
-    for (const baseUrl of MODEL_URLS) {
-      try {
-        await Promise.all([
-          faceapi.nets.tinyFaceDetector.loadFromUri(baseUrl),
-          faceapi.nets.faceLandmark68Net.loadFromUri(baseUrl),
-          faceapi.nets.faceRecognitionNet.loadFromUri(baseUrl)
-        ]);
-        return;
-      } catch (e) {
-        lastErr = e;
-      }
-    }
-    throw lastErr || new Error("Semua sumber model gagal dimuatkan");
-  }
-
-  function applyEmployeeList(list, isFastCache) {
-    registeredEmployees = Array.isArray(list) ? list : [];
-    const modEl = document.getElementById("modelStatus");
-    if (registeredEmployees.length > 0) {
-      writeCachedEmployees(registeredEmployees);
-      modEl.className = "status-bar st-ok";
-      modEl.innerText = isFastCache
-        ? `✅ 2/3 Sistem Wajah Sedia (${registeredEmployees.length} wajah berdaftar · pantas)`
-        : `✅ 2/3 Sistem Wajah Sedia (${registeredEmployees.length} wajah berdaftar)`;
-    } else {
-      modEl.className = "status-bar st-wait";
-      modEl.innerText = "⚠️ 2/3 Belum ada wajah didaftarkan (Sila daftar di portal Admin)";
-    }
-    updateButtons();
-  }
-
-  async function initFaceAndDB() {
-    const modEl = document.getElementById("modelStatus");
-    modEl.className = "status-bar st-wait";
-    modEl.innerText = "⏳ 2/3 Memuatkan sistem pengecaman wajah...";
-
-    try {
-      await loadFaceModelsWithFallback();
-
-      const cached = readCachedEmployees();
-      if (cached && cached.length > 0) {
-        isModelOk = true;
-        applyEmployeeList(cached, true);
-
-        fetchEmployeesFromServer().then(latest => {
-          applyEmployeeList(latest, false);
-        }).catch(() => {});
-        return;
-      }
-
-      const latest = await fetchEmployeesFromServer();
-      isModelOk = true;
-      applyEmployeeList(latest, false);
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
+        audio: false
+      });
+      video.srcObject = stream;
+      await video.play();
+      camOk = true;
+      el.className = "st ok";
+      el.innerText = "✅ Kamera Hadapan Aktif";
     } catch (e) {
-      modEl.className = "status-bar st-err";
-      modEl.innerHTML = `❌ Gagal memuatkan model/data (${e.message}).<br><button class="btn-retry" onclick="initFaceAndDB()">🔄 Muat Semula</button>`;
+      el.className = "st err";
+      el.innerText = "❌ Kamera gagal: " + e.message;
     }
+    checkReady();
   }
 
-  function initGPS() {
-    const gpsEl = document.getElementById("gpsStatus");
+  async function initFace() {
+    const el = document.getElementById("stFace");
+    try {
+      await Promise.all([
+        faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+        faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+        faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
+      ]);
+
+      const cached = localStorage.getItem(CACHE_KEY);
+      if (cached) {
+        employees = JSON.parse(cached);
+        faceOk = true;
+        el.className = "st ok";
+        el.innerText = `✅ Sedia (${employees.length} wajah · pantas)`;
+        checkReady();
+      }
+
+      const resp = await fetch(`${GAS_URL}?action=getEmployees&t=${Date.now()}`);
+      const data = await resp.json();
+      if (data.success) {
+        employees = data.employees || [];
+        localStorage.setItem(CACHE_KEY, JSON.stringify(employees));
+        faceOk = true;
+        el.className = "st ok";
+        el.innerText = `✅ Sedia (${employees.length} wajah berdaftar)`;
+      } else {
+        el.className = "st err";
+        el.innerText = "❌ " + data.message;
+      }
+    } catch (e) {
+      if (!faceOk) {
+        el.className = "st err";
+        el.innerText = "❌ Gagal muat: " + e.message;
+      }
+    }
+    checkReady();
+  }
+
+  function initGps() {
+    const el = document.getElementById("stGps");
     if (!navigator.geolocation) {
-      gpsEl.className = "status-bar st-err";
-      gpsEl.innerText = "❌ Peranti tidak menyokong GPS.";
+      el.className = "st err";
+      el.innerText = "❌ Tiada GPS";
       return;
     }
-    if (gpsWatchId !== null) {
-      navigator.geolocation.clearWatch(gpsWatchId);
-    }
-    gpsEl.className = "status-bar st-wait";
-    gpsEl.innerText = "📍 3/3 Mengesan lokasi GPS...";
-
-    gpsWatchId = navigator.geolocation.watchPosition(
-      (pos) => {
-        currentCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-        gpsEl.className = "status-bar st-ok";
-        gpsEl.innerText = `✅ 3/3 Lokasi GPS Sedia (${currentCoords.lat.toFixed(4)}, ${currentCoords.lng.toFixed(4)})`;
-        updateButtons();
+    navigator.geolocation.watchPosition(
+      pos => {
+        coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        el.className = "st ok";
+        el.innerText = `✅ GPS (${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)})`;
+        checkReady();
       },
-      (err) => {
-        gpsEl.className = "status-bar st-err";
-        gpsEl.innerHTML = `❌ Gagal GPS (${err.code}). Sila aktifkan & benarkan Lokasi!<br><button class="btn-retry" onclick="initGPS()">🔄 Cuba GPS Semula</button>`;
+      err => {
+        el.className = "st err";
+        el.innerText = "❌ Sila benarkan Lokasi (" + err.code + ")";
       },
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 }
     );
   }
 
-  function updateButtons() {
-    const ready = isCameraOk && isModelOk && currentCoords !== null;
-    document.getElementById("btnMasuk").disabled = !ready;
-    document.getElementById("btnKeluar").disabled = !ready;
-  }
+  async function doScan() {
+    const btn = document.getElementById("btnScan");
+    const resBox = document.getElementById("resBox");
+    btn.disabled = true;
+    resBox.style.display = "block";
+    resBox.innerHTML = "⏳ Mengimbas wajah...";
 
-  async function extractFace(videoEl) {
-    const combos = [
-      { inputSize: 320, scoreThreshold: 0.3 },
-      { inputSize: 416, scoreThreshold: 0.25 },
-      { inputSize: 224, scoreThreshold: 0.35 }
-    ];
-    for (const opt of combos) {
-      try {
-        const det = await faceapi
-          .detectSingleFace(videoEl, new faceapi.TinyFaceDetectorOptions(opt))
-          .withFaceLandmarks()
-          .withFaceDescriptor();
-        if (det && det.descriptor) return det;
-      } catch (_) {}
+    const det = await faceapi
+      .detectSingleFace(document.getElementById("video"), new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.3 }))
+      .withFaceLandmarks()
+      .withFaceDescriptor();
+
+    if (!det) {
+      resBox.innerHTML = "<b style='color:#dc2626'>❌ Wajah tidak jelas, sila cuba lagi.</b>";
+      checkReady();
+      return;
     }
-    return null;
-  }
 
-  function matchEmployee(descriptor) {
-    let bestEmp = null;
+    let best = null;
     let bestDist = Infinity;
-    for (const emp of registeredEmployees) {
-      if (!Array.isArray(emp.descriptor) || emp.descriptor.length === 0) continue;
-      const d = faceapi.euclideanDistance(descriptor, new Float32Array(emp.descriptor));
+    for (const emp of employees) {
+      const d = faceapi.euclideanDistance(det.descriptor, new Float32Array(emp.descriptor));
       if (d < bestDist) {
         bestDist = d;
-        bestEmp = emp;
+        best = emp;
       }
     }
-    return (bestEmp && bestDist <= 0.65) ? bestEmp : null;
-  }
 
-  async function postClockWithRetry(payload, maxRetries = 2) {
-    let lastErr = null;
-    for (let attempt = 0; attempt <= maxRetries; attempt++) {
-      try {
-        const resp = await fetch(API_BASE, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-        return await resp.json();
-      } catch (e) {
-        lastErr = e;
-        if (attempt < maxRetries) {
-          await new Promise(r => setTimeout(r, 400 + Math.random() * 800));
-        }
-      }
-    }
-    throw lastErr;
-  }
-
-  async function submitClock(clockType) {
-    if (!registeredEmployees.length) {
-      alert("Tiada wajah didaftarkan lagi. Sila daftar di Portal Admin dahulu.");
-      return;
-    }
-
-    const btnIn = document.getElementById("btnMasuk");
-    const btnOut = document.getElementById("btnKeluar");
-    const resCard = document.getElementById("resultCard");
-    btnIn.disabled = true;
-    btnOut.disabled = true;
-    resCard.style.display = "block";
-    resCard.innerHTML = "⏳ Sedang mengimbas wajah...";
-
-    const det = await extractFace(document.getElementById("video"));
-    if (!det) {
-      resCard.innerHTML = "<span style='color:#dc2626;font-weight:bold;'>❌ Wajah tidak dikesan! Sila pandang tepat ke kamera dengan cahaya cukup.</span>";
-      updateButtons();
-      return;
-    }
-
-    const matched = matchEmployee(det.descriptor);
-    if (!matched) {
-      resCard.innerHTML = "<span style='color:#dc2626;font-weight:bold;'>❌ Wajah tidak dikenali! Sila cuba lagi atau daftar semula di Portal Admin.</span>";
-      updateButtons();
+    if (!best || bestDist > 0.65) {
+      resBox.innerHTML = "<b style='color:#dc2626'>❌ Wajah tidak dikenali.</b>";
+      checkReady();
       return;
     }
 
     try {
-      const data = await postClockWithRetry({
-        action: "clock",
-        staffCode: matched.staffCode,
-        clockType,
-        lat: currentCoords.lat,
-        lng: currentCoords.lng
+      const resp = await fetch(GAS_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "clock",
+          staffCode: best.staffCode,
+          lat: coords.lat,
+          lng: coords.lng
+        })
       });
-      if (data.success) {
-        resCard.innerHTML = `
-          <h2>✅ BERJAYA DIREKODKAN!</h2>
-          <div class="result-item"><b>Nama:</b> ${data.name} (${data.staffCode})</div>
-          <div class="result-item"><b>Status:</b> ${data.clockType}</div>
-          <div class="result-item"><b>Tarikh:</b> ${data.date}</div>
-          <div class="result-item"><b>Masa Sebenar:</b> ${data.time}</div>
-          <div class="result-item"><b>Lokasi:</b> ${data.address}</div>
+      const r = await resp.json();
+      if (r.success) {
+        resBox.innerHTML = `
+          <div style="font-weight:800;font-size:16px;color:#047857;">✅ BERJAYA DIREKOD!</div>
+          <div><b>Staff Code:</b> ${r.staffCode} | <b>Nama:</b> ${r.name} | <b>Passport:</b> ${r.passport || "-"}</div>
+          <div><b>Tarikh:</b> ${r.date} | <b>Masa Ini:</b> ${r.time}</div>
+          <div><b>Semua Masa Hari Ini:</b> ${r.allTimes}</div>
+          <div><b>Lokasi GPS:</b> ${r.address}</div>
         `;
       } else {
-        resCard.innerHTML = `<span style='color:#dc2626;font-weight:bold;'>❌ ${data.message}</span>`;
+        resBox.innerHTML = `<b style='color:#dc2626'>❌ ${r.message}</b>`;
       }
-    } catch (err) {
-      resCard.innerHTML = `<span style='color:#dc2626;font-weight:bold;'>❌ Ralat rangkaian: ${err.message}</span>`;
+    } catch (e) {
+      resBox.innerHTML = `<b style='color:#dc2626'>❌ Ralat: ${e.message}</b>`;
     }
-    updateButtons();
+    checkReady();
   }
 
   window.addEventListener("load", () => {
-    initFrontCamera();
-    initFaceAndDB();
-    initGPS();
+    initCam();
+    initFace();
+    initGps();
   });
 </script>
 </body>
