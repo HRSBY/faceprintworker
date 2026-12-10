@@ -19,7 +19,10 @@
     .err { background: #7f1d1d; color: #fca5a5; }
     .cam-box { position: relative; width: 100%; aspect-ratio: 3/4; max-height: 350px; background: #000; border-radius: 14px; overflow: hidden; border: 2px solid #334155; }
     video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
-    .btn { width: 100%; padding: 16px; border: none; border-radius: 12px; font-size: 17px; font-weight: 800; background: #16a34a; color: #fff; cursor: pointer; }
+    .btn-row { display: flex; gap: 10px; }
+    .btn { flex: 1; padding: 15px 10px; border: none; border-radius: 12px; font-size: 16px; font-weight: 800; color: #fff; cursor: pointer; }
+    .btn-masuk { background: #16a34a; }
+    .btn-keluar { background: #ea580c; }
     .btn:disabled { opacity: 0.4; cursor: not-allowed; }
     .res { background: #ecfdf5; color: #064e3b; border-radius: 12px; padding: 14px; display: none; font-size: 14px; line-height: 1.5; }
   </style>
@@ -39,7 +42,10 @@
     <video id="video" autoplay muted playsinline></video>
   </div>
 
-  <button id="btnScan" class="btn" onclick="doScan()" disabled>✅ IMBAS &amp; REKOD KEHADIRAN</button>
+  <div class="btn-row">
+    <button id="btnMasuk" class="btn btn-masuk" onclick="doScan('MASUK')" disabled>✅ MASUK</button>
+    <button id="btnKeluar" class="btn btn-keluar" onclick="doScan('KELUAR')" disabled>🚪 KELUAR</button>
+  </div>
   <div id="resBox" class="res"></div>
 </div>
 
@@ -58,7 +64,9 @@
   }, 1000);
 
   function checkReady() {
-    document.getElementById("btnScan").disabled = !(camOk && faceOk && coords);
+    const ready = camOk && faceOk && coords;
+    document.getElementById("btnMasuk").disabled = !ready;
+    document.getElementById("btnKeluar").disabled = !ready;
   }
 
   async function initCam() {
@@ -142,10 +150,12 @@
     );
   }
 
-  async function doScan() {
-    const btn = document.getElementById("btnScan");
+  async function doScan(clockType) {
+    const btnIn = document.getElementById("btnMasuk");
+    const btnOut = document.getElementById("btnKeluar");
     const resBox = document.getElementById("resBox");
-    btn.disabled = true;
+    btnIn.disabled = true;
+    btnOut.disabled = true;
     resBox.style.display = "block";
     resBox.innerHTML = "⏳ Mengimbas wajah...";
 
@@ -182,6 +192,7 @@
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({
           action: "clock",
+          clockType: clockType,
           staffCode: best.staffCode,
           lat: coords.lat,
           lng: coords.lng
@@ -190,10 +201,11 @@
       const r = await resp.json();
       if (r.success) {
         resBox.innerHTML = `
-          <div style="font-weight:800;font-size:16px;color:#047857;">✅ BERJAYA DIREKOD!</div>
+          <div style="font-weight:800;font-size:16px;color:#047857;">✅ BERJAYA DIREKOD (${r.clockType})!</div>
           <div><b>Staff Code:</b> ${r.staffCode} | <b>Nama:</b> ${r.name} | <b>Passport:</b> ${r.passport || "-"}</div>
+          <div><b>Group:</b> ${r.group || "-"} | <b>Partition:</b> ${r.partition || "-"}</div>
           <div><b>Tarikh:</b> ${r.date} | <b>Masa Ini:</b> ${r.time}</div>
-          <div><b>Semua Masa Hari Ini:</b> ${r.allTimes}</div>
+          <div><b>Semua Masa (${r.clockType}) Hari Ini:</b> ${r.allTimes}</div>
           <div><b>Lokasi GPS:</b> ${r.address}</div>
         `;
       } else {
