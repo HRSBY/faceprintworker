@@ -11,7 +11,7 @@
     .top { background: #1e293b; color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
     .top h1 { margin: 0; font-size: 15px; }
     .top a { color: #38bdf8; text-decoration: none; font-size: 13px; font-weight: 700; }
-    .wrap { max-width: 580px; margin: 14px auto; padding: 0 14px; }
+    .wrap { max-width: 620px; margin: 14px auto; padding: 0 14px; }
     .card { background: #fff; border-radius: 12px; padding: 15px; margin-bottom: 14px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
     .hidden { display: none !important; }
     label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
@@ -86,10 +86,10 @@
     </div>
 
     <div id="pFind" class="card hidden">
-      <label>Pilih Tarikh Rekod</label>
-      <select id="qDate"></select>
-      <label>Kumpulan (Group)</label>
-      <select id="qGroup"></select>
+      <label>Pilih Partition (Bulan_Group)</label>
+      <select id="qPartition"></select>
+      <label>Tarikh Spesifik (Pilihan, DD/MM/YYYY)</label>
+      <input id="qDate" placeholder="Contoh: 10/12/2026 (kosongkan untuk semua hari)">
       <label>Carian (Staff Code / Nama / Passport)</label>
       <input id="qKw" placeholder="Kosongkan untuk papar semua">
       <button class="btn btn-blue" onclick="searchLogs()">🔍 Cari Rekod</button>
@@ -135,10 +135,9 @@
 
       const groups = r.groups && r.groups.length ? r.groups : ["Group A"];
       document.getElementById("groupFilter").innerHTML = `<option value="ALL">Semua Group</option>` + groups.map(g => `<option value="${g}">${g}</option>`).join("");
-      document.getElementById("qGroup").innerHTML = `<option value="ALL">Semua Group</option>` + groups.map(g => `<option value="${g}">${g}</option>`).join("");
-      document.getElementById("qDate").innerHTML = (r.dateSheets && r.dateSheets.length)
-        ? r.dateSheets.map(d => `<option value="${d}">${d}</option>`).join("")
-        : `<option value="">Tiada rekod</option>`;
+      document.getElementById("qPartition").innerHTML = (r.partitionSheets && r.partitionSheets.length)
+        ? r.partitionSheets.map(d => `<option value="${d}">${d}</option>`).join("")
+        : `<option value="">Tiada partition rekod</option>`;
 
       renderEmpList();
       startCamAndModel();
@@ -258,16 +257,24 @@
   }
 
   async function searchLogs() {
-    const dateSheet = document.getElementById("qDate").value;
-    const group = document.getElementById("qGroup").value;
+    const partitionSheet = document.getElementById("qPartition").value;
+    const dateFilter = document.getElementById("qDate").value.trim();
     const keyword = document.getElementById("qKw").value.trim();
     const out = document.getElementById("qOut");
-    if (!dateSheet) {
-      out.innerHTML = "Tiada tarikh.";
+    if (!partitionSheet) {
+      out.innerHTML = "Tiada partition dipilih.";
       return;
     }
     out.innerHTML = "⏳ Mencari...";
-    const qs = new URLSearchParams({ action: "queryDate", loginId: cred.id, password: cred.pass, dateSheet, group, keyword, t: Date.now() });
+    const qs = new URLSearchParams({
+      action: "queryPartition",
+      loginId: cred.id,
+      password: cred.pass,
+      partitionSheet,
+      dateFilter,
+      keyword,
+      t: Date.now()
+    });
     const r = await (await fetch(`${GAS_URL}?${qs}`)).json();
     if (!r.success) {
       out.innerHTML = "❌ " + r.message;
@@ -277,8 +284,8 @@
       out.innerHTML = "Tiada rekod.";
       return;
     }
-    out.innerHTML = `<table><thead><tr><th>Staff Code</th><th>Name</th><th>Passport</th><th>Group</th><th>Masa Imbas</th><th>GPS</th></tr></thead><tbody>` +
-      r.records.map(x => `<tr><td>${x.staffCode}</td><td>${x.name}</td><td>${x.passport || "-"}</td><td>${x.group || "-"}</td><td>${x.times}</td><td>${x.address}</td></tr>`).join("") +
+    out.innerHTML = `<table><thead><tr><th>Tarikh</th><th>Staff Code</th><th>Name</th><th>Passport</th><th>Group</th><th>Jenis</th><th>Masa Imbas</th><th>GPS</th></tr></thead><tbody>` +
+      r.records.map(x => `<tr><td>${x.date}</td><td>${x.staffCode}</td><td>${x.name}</td><td>${x.passport || "-"}</td><td>${x.group || "-"}</td><td>${x.clockType}</td><td>${x.times}</td><td>${x.address}</td></tr>`).join("") +
       `</tbody></table>`;
   }
 </script>
