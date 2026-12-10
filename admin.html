@@ -3,527 +3,283 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>Portal Admin - Daftar Wajah &amp; Rekod</title>
+  <title>Admin - Daftar Wajah &amp; Carian</title>
   <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: #f1f5f9; color: #0f172a; padding-bottom: 44px; }
-    .header { background: #1e293b; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
-    .header h1 { margin: 0; font-size: 15px; }
-    .back-link { color: #38bdf8; font-size: 13px; text-decoration: none; font-weight: 700; }
-    .wrap { max-width: 560px; margin: 16px auto; padding: 0 14px; }
-    .card { background: #fff; border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 14px; }
+    body { margin: 0; background: #f1f5f9; color: #0f172a; padding-bottom: 40px; }
+    .top { background: #1e293b; color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
+    .top h1 { margin: 0; font-size: 15px; }
+    .top a { color: #38bdf8; text-decoration: none; font-size: 13px; font-weight: 700; }
+    .wrap { max-width: 580px; margin: 14px auto; padding: 0 14px; }
+    .card { background: #fff; border-radius: 12px; padding: 15px; margin-bottom: 14px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
     .hidden { display: none !important; }
-    label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; color: #334155; }
-    input, select { width: 100%; padding: 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; margin-bottom: 11px; }
-    .btn { width: 100%; padding: 13px; border: none; border-radius: 8px; font-size: 15px; font-weight: 700; color: #fff; cursor: pointer; }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+    input, select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; margin-bottom: 10px; }
+    .btn { width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 15px; font-weight: 700; color: #fff; cursor: pointer; }
     .btn-blue { background: #0284c7; }
     .btn-green { background: #16a34a; }
-    .btn-gray { background: #475569; margin-bottom: 10px; padding: 10px; font-size: 13px; }
-    .btn-mini { background: #e2e8f0; color: #0f172a; padding: 6px 10px; font-size: 12px; font-weight: 700; border: none; border-radius: 6px; cursor: pointer; margin-bottom: 10px; }
-    .sub-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
-    .sub-tab { flex: 1; padding: 10px; border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; font-weight: 700; cursor: pointer; }
-    .sub-tab.active { background: #0284c7; color: #fff; border-color: #0284c7; }
-    .match-list { max-height: 170px; overflow-y: auto; border: 1px solid #cbd5e1; border-radius: 8px; margin-bottom: 12px; background: #f8fafc; }
-    .match-item { padding: 9px 11px; border-bottom: 1px solid #e2e8f0; font-size: 13px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .match-item:last-child { border-bottom: none; }
-    .match-item.selected { background: #dbeafe; border-left: 4px solid #0284c7; font-weight: 700; }
-    .video-box { width: 100%; aspect-ratio: 4/3; background: #000; border-radius: 10px; overflow: hidden; margin-bottom: 10px; }
-    video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
-    .badge-info { background: #e0f2fe; color: #0369a1; padding: 10px; border-radius: 8px; font-size: 13px; font-weight: 600; margin-bottom: 12px; line-height: 1.4; }
-    .badge-err { background: #fee2e2; color: #991b1b; padding: 10px; border-radius: 8px; font-size: 13px; font-weight: 600; margin-bottom: 12px; line-height: 1.4; }
-    .add-box { border: 1px dashed #94a3b8; background: #f8fafc; border-radius: 10px; padding: 12px; margin-bottom: 12px; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
-    th, td { border: 1px solid #e2e8f0; padding: 7px; text-align: left; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .tab { flex: 1; padding: 10px; border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .tab.active { background: #0284c7; color: #fff; border-color: #0284c7; }
+    .list { max-height: 160px; overflow-y: auto; border: 1px solid #cbd5e1; border-radius: 8px; margin-bottom: 10px; }
+    .item { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; cursor: pointer; font-size: 13px; display: flex; justify-content: space-between; }
+    .item.sel { background: #dbeafe; font-weight: 700; }
+    video { width: 100%; aspect-ratio: 4/3; background: #000; border-radius: 10px; transform: scaleX(-1); margin-bottom: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px; }
+    th, td { border: 1px solid #e2e8f0; padding: 6px; text-align: left; }
     th { background: #f8fafc; }
   </style>
 </head>
 <body>
-
-<div class="header">
-  <h1>PORTAL ADMIN (HR / SUP / FOREMAN)</h1>
-  <a class="back-link" href="./index.html">← Imbas Wajah</a>
+<div class="top">
+  <h1>PORTAL ADMIN</h1>
+  <a href="./index.html">← Imbas Wajah</a>
 </div>
 
 <div class="wrap">
-  <div id="loginBox" class="card">
-    <h2 style="margin-top:0; font-size:18px;">Log Masuk Admin</h2>
+  <div id="loginCard" class="card">
+    <h2 style="margin-top:0;">Log Masuk Admin</h2>
     <label>Login ID</label>
-    <input type="text" id="loginId" placeholder="Contoh: HR01 / SUP01 / FOREMAN01">
-    <label>Kata Laluan (Password)</label>
-    <input type="password" id="loginPass" placeholder="Masukkan kata laluan">
-    <button id="btnLogin" class="btn btn-blue" onclick="doLogin()">🔐 Log Masuk</button>
-    <div id="loginMsg" style="margin-top:10px; color:#dc2626; font-weight:700; font-size:13px;"></div>
+    <input id="loginId" placeholder="HR01 / SUP01">
+    <label>Password</label>
+    <input id="loginPass" type="password" placeholder="Kata laluan">
+    <button class="btn btn-blue" onclick="login()">🔐 Log Masuk</button>
+    <div id="loginMsg" style="color:#dc2626;font-weight:700;margin-top:8px;"></div>
   </div>
 
-  <div id="portalBox" class="hidden">
-    <div id="adminInfoBar" class="badge-info"></div>
-
-    <div class="sub-tabs">
-      <button id="tabBtnReg" class="sub-tab active" onclick="switchSubTab('reg')">📸 Daftar Wajah</button>
-      <button id="tabBtnQuery" class="sub-tab" onclick="switchSubTab('query')">📊 Semak Rekod Bulan</button>
+  <div id="mainCard" class="hidden">
+    <div id="infoBar" style="background:#e0f2fe;color:#0369a1;padding:10px;border-radius:8px;font-size:13px;font-weight:700;margin-bottom:12px;"></div>
+    <div class="tabs">
+      <button id="tReg" class="tab active" onclick="showTab('reg')">📸 Daftar Wajah &amp; Pekerja</button>
+      <button id="tFind" class="tab" onclick="showTab('find')">🔍 Carian &amp; Rekod</button>
     </div>
 
-    <div id="sub-reg" class="card">
-      <h3 style="margin-top:0;">Pendaftaran Wajah Pekerja (Kamera Hadapan Sahaja)</h3>
-      <div id="modelLoadTip" class="badge-info">⏳ Memuatkan model wajah &amp; kamera hadapan...</div>
+    <div id="pReg" class="card">
+      <div id="modelTip" style="font-size:13px;font-weight:700;color:#0284c7;margin-bottom:8px;">⏳ Memuatkan model wajah...</div>
 
-      <label>Cari Pekerja (Taip Nama / Staff Code / Passport)</label>
-      <input type="text" id="searchEmp" placeholder="Contoh: Anderson / SBY001 / 920907..." oninput="renderSearchResults()">
+      <label>Kumpulan (Group)</label>
+      <select id="groupFilter" onchange="renderEmpList()"></select>
 
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-        <span id="matchCountTip" style="font-size:12px; color:#475569; font-weight:700;">Senarai Pekerja</span>
-        <div>
-          <button type="button" class="btn-mini" onclick="refreshEmployeesList()">🔄 Muat Semula</button>
-          <button type="button" class="btn-mini" onclick="toggleAddEmployeeBox()">➕ Tambah Pekerja Baru</button>
-        </div>
-      </div>
+      <label>Cari Pekerja (Staff Code / Nama / Passport)</label>
+      <input id="empSearch" placeholder="Contoh: SBY001 / ANDERSON / 920907" oninput="renderEmpList()">
 
-      <div id="matchList" class="match-list"></div>
-      <select id="empDropdown" onchange="selectFromDropdown(this.value)"></select>
+      <div id="empList" class="list"></div>
+      <select id="empSelect" onchange="pickCode(this.value)"></select>
 
-      <div id="addEmpBox" class="add-box hidden">
-        <div style="font-size:13px; font-weight:800; margin-bottom:8px; color:#0f172a;">Tambah Pekerja Baru</div>
-        <label>Staff Code (Wajib, unik)</label>
-        <input type="text" id="newStaffCode" placeholder="Contoh: SBY002">
-        <label>Nama Pekerja (Wajib)</label>
-        <input type="text" id="newEmpName" placeholder="Contoh: ANDERSON">
-        <label>Passport No.</label>
-        <input type="text" id="newPassport" placeholder="Contoh: 920907">
-        <label>Kumpulan (Group)</label>
-        <input type="text" id="newGroup" placeholder="Contoh: Group A">
-        <button id="btnAddEmp" type="button" class="btn btn-blue" onclick="addNewEmployee()">💾 Simpan Pekerja &amp; Pilih</button>
-        <div id="addEmpMsg" style="margin-top:8px; font-size:13px; font-weight:700;"></div>
-      </div>
+      <video id="vid" autoplay muted playsinline></video>
+      <button id="btnSave" class="btn btn-green" onclick="saveFace()" disabled>💾 Imbas &amp; Simpan Wajah</button>
+      <div id="regMsg" style="margin-top:8px;font-weight:700;"></div>
 
-      <div class="video-box">
-        <video id="adminVideo" autoplay muted playsinline></video>
-      </div>
-
-      <button type="button" class="btn btn-gray" onclick="startFrontCameraOnly(true)">📷 Aktifkan / Baiki Kamera Hadapan</button>
-      <button id="btnSaveFace" class="btn btn-green" onclick="saveFace()" disabled>💾 Imbas &amp; Simpan Wajah</button>
-      <div id="regMsg" style="margin-top:12px; font-weight:700; font-size:14px;"></div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid #e2e8f0;">
+      <h3 style="margin:0 0 8px;">➕ Tambah Pekerja Baru</h3>
+      <label>Staff Code</label>
+      <input id="nCode" placeholder="Contoh: SBY002">
+      <label>Name</label>
+      <input id="nName" placeholder="Contoh: ANDERSON">
+      <label>Passport No.</label>
+      <input id="nPass" placeholder="Contoh: 920907">
+      <label>Group</label>
+      <input id="nGroup" placeholder="Contoh: Group A">
+      <button class="btn btn-blue" onclick="addEmp()">➕ Simpan Pekerja</button>
+      <div id="addMsg" style="margin-top:8px;font-weight:700;"></div>
     </div>
 
-    <div id="sub-query" class="card hidden">
-      <h3 style="margin-top:0;">Semak Rekod Kehadiran Bulanan</h3>
-      <label>Pilih Bulan (YYYY-MM)</label>
-      <select id="monthSelect"></select>
-      <label>Staff Code / Nama / Passport (Kosongkan untuk semua)</label>
-      <input type="text" id="queryKeyword" placeholder="Contoh: SBY001 atau ANDERSON">
-      <button class="btn btn-blue" onclick="runMonthlyQuery()">🔍 Papar Rekod</button>
-      <div id="queryResult" style="margin-top:14px; overflow-x:auto;"></div>
+    <div id="pFind" class="card hidden">
+      <label>Pilih Tarikh Rekod</label>
+      <select id="qDate"></select>
+      <label>Kumpulan (Group)</label>
+      <select id="qGroup"></select>
+      <label>Carian (Staff Code / Nama / Passport)</label>
+      <input id="qKw" placeholder="Kosongkan untuk papar semua">
+      <button class="btn btn-blue" onclick="searchLogs()">🔍 Cari Rekod</button>
+      <div id="qOut"></div>
     </div>
   </div>
 </div>
 
 <script>
-  const API_BASE = "/api";
+  const GAS_URL = "https://script.google.com/macros/s/AKfycbwUYEn3ktuyRZbxeS4iFbOd9u-_1N6egt8MKXRl5MDM7192vQLsTwrm_GmSC6Ot9xZxqQ/exec";
   const MODEL_URL = "https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@master/weights";
 
-  let currentCred = { id: "", pass: "" };
-  let allEmployees = [];
-  let selectedStaffCode = "";
-  let modelReady = false;
-  let camReady = false;
-  let activeStream = null;
+  let cred = { id: "", pass: "" };
+  let emps = [];
+  let selectedCode = "";
+  let modelLoaded = false;
+  let camLoaded = false;
 
-  function releaseStream(stream) {
-    if (!stream || !stream.getTracks) return;
-    stream.getTracks().forEach(t => {
-      try { t.stop(); } catch (_) {}
-    });
+  function showTab(t) {
+    document.getElementById("tReg").classList.toggle("active", t === "reg");
+    document.getElementById("tFind").classList.toggle("active", t === "find");
+    document.getElementById("pReg").classList.toggle("hidden", t !== "reg");
+    document.getElementById("pFind").classList.toggle("hidden", t !== "find");
   }
 
-  async function doLogin() {
+  async function login() {
     const id = document.getElementById("loginId").value.trim();
     const pass = document.getElementById("loginPass").value.trim();
     const msg = document.getElementById("loginMsg");
-    const btn = document.getElementById("btnLogin");
-
-    if (!id || !pass) {
-      msg.innerText = "❌ Sila masukkan Login ID dan Kata Laluan.";
-      return;
-    }
-
-    btn.disabled = true;
-    msg.style.color = "#0284c7";
-    msg.innerText = "⏳ Menyemak akaun...";
-
+    msg.innerText = "⏳ Log masuk...";
     try {
-      const qs = new URLSearchParams({
-        action: "getAdminEmployees",
-        loginId: id,
-        password: pass,
-        t: String(Date.now())
-      });
-      const resp = await fetch(`${API_BASE}?${qs.toString()}`, { method: "GET" });
-      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-      const res = await resp.json();
-
-      if (!res.success) {
-        msg.style.color = "#dc2626";
-        msg.innerText = "❌ " + res.message;
-        btn.disabled = false;
+      const qs = new URLSearchParams({ action: "adminData", loginId: id, password: pass, t: Date.now() });
+      const r = await (await fetch(`${GAS_URL}?${qs}`)).json();
+      if (!r.success) {
+        msg.innerText = "❌ " + r.message;
         return;
       }
+      cred = { id, pass };
+      emps = r.employees || [];
+      document.getElementById("loginCard").classList.add("hidden");
+      document.getElementById("mainCard").classList.remove("hidden");
+      document.getElementById("infoBar").innerText = `👤 ${r.admin.name} (${r.admin.role}) · Group: ${r.admin.groupAccess}`;
 
-      currentCred = { id, pass };
-      allEmployees = res.employees || [];
-      if (res.admin && res.admin.groupAccess && res.admin.groupAccess !== "ALL") {
-        document.getElementById("newGroup").value = res.admin.groupAccess;
-      }
+      const groups = r.groups && r.groups.length ? r.groups : ["Group A"];
+      document.getElementById("groupFilter").innerHTML = `<option value="ALL">Semua Group</option>` + groups.map(g => `<option value="${g}">${g}</option>`).join("");
+      document.getElementById("qGroup").innerHTML = `<option value="ALL">Semua Group</option>` + groups.map(g => `<option value="${g}">${g}</option>`).join("");
+      document.getElementById("qDate").innerHTML = (r.dateSheets && r.dateSheets.length)
+        ? r.dateSheets.map(d => `<option value="${d}">${d}</option>`).join("")
+        : `<option value="">Tiada rekod</option>`;
 
-      document.getElementById("loginBox").classList.add("hidden");
-      document.getElementById("portalBox").classList.remove("hidden");
-      document.getElementById("adminInfoBar").innerText =
-        `👤 ${res.admin.name} (${res.admin.loginId}) | Peranan: ${res.admin.role} | Kumpulan: ${res.admin.groupAccess}`;
-
-      const mSel = document.getElementById("monthSelect");
-      mSel.innerHTML = (res.monthTabs && res.monthTabs.length)
-        ? res.monthTabs.map(m => `<option value="${m}">${m}</option>`).join("")
-        : `<option value="">Tiada rekod bulan lagi</option>`;
-
-      renderSearchResults();
-      loadModelsAndFrontCam();
-    } catch (err) {
-      msg.style.color = "#dc2626";
-      msg.innerText = "❌ Gagal sambung pelayan (" + err.message + ").";
-      btn.disabled = false;
+      renderEmpList();
+      startCamAndModel();
+    } catch (e) {
+      msg.innerText = "❌ " + e.message;
     }
   }
 
-  async function refreshEmployeesList(preferredCode) {
-    if (!currentCred.id) return;
-    try {
-      const qs = new URLSearchParams({
-        action: "getAdminEmployees",
-        loginId: currentCred.id,
-        password: currentCred.pass,
-        t: String(Date.now())
-      });
-      const r2 = await (await fetch(`${API_BASE}?${qs.toString()}`, { method: "GET" })).json();
-      if (r2.success) {
-        allEmployees = r2.employees || [];
-        if (preferredCode) selectedStaffCode = preferredCode;
-        renderSearchResults();
-      }
-    } catch (_) {}
-  }
-
-  function renderSearchResults() {
-    const kw = document.getElementById("searchEmp").value.trim().toLowerCase();
-    const listEl = document.getElementById("matchList");
-    const sel = document.getElementById("empDropdown");
-    const tipEl = document.getElementById("matchCountTip");
-
-    const filtered = allEmployees.filter(e =>
-      e.staffCode.toLowerCase().includes(kw) ||
-      e.name.toLowerCase().includes(kw) ||
-      e.passport.toLowerCase().includes(kw) ||
-      e.group.toLowerCase().includes(kw)
+  function renderEmpList() {
+    const g = document.getElementById("groupFilter").value;
+    const kw = document.getElementById("empSearch").value.trim().toLowerCase();
+    const list = emps.filter(e =>
+      (g === "ALL" || e.group === g) &&
+      (!kw || e.staffCode.toLowerCase().includes(kw) || e.name.toLowerCase().includes(kw) || e.passport.toLowerCase().includes(kw))
     );
-
-    tipEl.innerText = `Dijumpai: ${filtered.length} / ${allEmployees.length} pekerja`;
-
-    if (!filtered.length) {
-      selectedStaffCode = "";
-      listEl.innerHTML = `<div style="padding:10px; font-size:13px; color:#b91c1c;">Tiada pekerja sepadan. Klik <b>+ Tambah Pekerja Baru</b>.</div>`;
-      sel.innerHTML = `<option value="">-- Tiada pekerja dipilih --</option>`;
+    const box = document.getElementById("empList");
+    const sel = document.getElementById("empSelect");
+    if (!list.length) {
+      selectedCode = "";
+      box.innerHTML = `<div style="padding:10px;font-size:13px;">Tiada pekerja sepadan.</div>`;
+      sel.innerHTML = `<option value="">-- Tiada --</option>`;
       return;
     }
-
-    if (!filtered.some(e => e.staffCode === selectedStaffCode)) {
-      selectedStaffCode = filtered[0].staffCode;
-    }
-
-    sel.innerHTML = filtered.map(e => {
-      const mark = e.hasFace ? "✅ Sudah Daftar" : "⚠️ Belum Daftar";
-      return `<option value="${e.staffCode}" ${e.staffCode === selectedStaffCode ? "selected" : ""}>${e.staffCode} - ${e.name} (${e.passport || "-"}) [${mark}]</option>`;
-    }).join("");
-
-    listEl.innerHTML = filtered.map(e => {
-      const isSel = e.staffCode === selectedStaffCode;
-      const badge = e.hasFace ? "✅ Sudah Daftar" : "⚠️ Belum Daftar";
-      return `
-        <div class="match-item ${isSel ? "selected" : ""}" onclick="pickEmployee('${e.staffCode}')">
-          <div>
-            <div>${e.staffCode} - ${e.name}</div>
-            <div style="font-size:11px; color:#475569;">Passport: ${e.passport || "-"} | Group: ${e.group || "-"}</div>
-          </div>
-          <span style="font-size:11px; white-space:nowrap;">${badge}</span>
-        </div>
-      `;
-    }).join("");
+    if (!list.some(x => x.staffCode === selectedCode)) selectedCode = list[0].staffCode;
+    sel.innerHTML = list.map(x => `<option value="${x.staffCode}" ${x.staffCode === selectedCode ? "selected" : ""}>${x.staffCode} - ${x.name} (${x.passport || "-"})</option>`).join("");
+    box.innerHTML = list.map(x => `
+      <div class="item ${x.staffCode === selectedCode ? "sel" : ""}" onclick="pickCode('${x.staffCode}')">
+        <span>${x.staffCode} · ${x.name} · ${x.passport || "-"} (${x.group})</span>
+        <span>${x.hasFace ? "✅" : "⚠️"}</span>
+      </div>
+    `).join("");
   }
 
-  function pickEmployee(code) {
-    selectedStaffCode = code;
-    renderSearchResults();
+  function pickCode(code) {
+    selectedCode = code;
+    renderEmpList();
   }
 
-  function selectFromDropdown(code) {
-    selectedStaffCode = code;
-    renderSearchResults();
-  }
-
-  function toggleAddEmployeeBox() {
-    document.getElementById("addEmpBox").classList.toggle("hidden");
-  }
-
-  async function addNewEmployee() {
-    const code = document.getElementById("newStaffCode").value.trim();
-    const name = document.getElementById("newEmpName").value.trim();
-    const passport = document.getElementById("newPassport").value.trim();
-    const group = document.getElementById("newGroup").value.trim();
-    const msg = document.getElementById("addEmpMsg");
-    const btn = document.getElementById("btnAddEmp");
-
-    if (!code || !name) {
-      msg.style.color = "#dc2626";
-      msg.innerText = "❌ Sila isi Staff Code dan Nama Pekerja.";
-      return;
-    }
-
-    btn.disabled = true;
-    msg.style.color = "#0284c7";
-    msg.innerText = "⏳ Menyimpan pekerja...";
-
+  async function startCamAndModel() {
+    const tip = document.getElementById("modelTip");
     try {
-      const resp = await fetch(API_BASE, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "addEmployee",
-          loginId: currentCred.id,
-          password: currentCred.pass,
-          staffCode: code,
-          name,
-          passport,
-          group,
-          status: "Active"
-        })
-      });
-      const res = await resp.json();
-      if (!res.success) {
-        msg.style.color = "#dc2626";
-        msg.innerText = "❌ " + res.message;
-        btn.disabled = false;
-        return;
-      }
-
-      msg.style.color = "#16a34a";
-      msg.innerText = "✅ " + res.message;
-      document.getElementById("newStaffCode").value = "";
-      document.getElementById("newEmpName").value = "";
-      document.getElementById("newPassport").value = "";
-      document.getElementById("searchEmp").value = res.staffCode || code;
-      await refreshEmployeesList(res.staffCode || code.toUpperCase());
-    } catch (err) {
-      msg.style.color = "#dc2626";
-      msg.innerText = "❌ Ralat rangkaian: " + err.message;
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+      const v = document.getElementById("vid");
+      v.srcObject = stream;
+      await v.play();
+      camLoaded = true;
+    } catch (e) {
+      tip.innerText = "❌ Kamera gagal: " + e.message;
     }
-    btn.disabled = false;
-  }
-
-  function switchSubTab(tab) {
-    document.getElementById("tabBtnReg").classList.toggle("active", tab === "reg");
-    document.getElementById("tabBtnQuery").classList.toggle("active", tab === "query");
-    document.getElementById("sub-reg").classList.toggle("hidden", tab !== "reg");
-    document.getElementById("sub-query").classList.toggle("hidden", tab !== "query");
-  }
-
-  async function startFrontCameraOnly(forceReset) {
-    const tip = document.getElementById("modelLoadTip");
-    const video = document.getElementById("adminVideo");
-    camReady = false;
-    updateSaveBtn();
-
-    releaseStream(activeStream);
-    activeStream = null;
-    if (forceReset) {
-      video.srcObject = null;
-      await new Promise(r => setTimeout(r, 120));
-    }
-
-    tip.className = "badge-info";
-    tip.innerText = "⏳ Membuka kamera hadapan...";
-
-    const constraintsList = [
-      { video: { facingMode: { exact: "user" }, width: { ideal: 640 }, height: { ideal: 480 } }, audio: false },
-      { video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false },
-      { video: { facingMode: "user" }, audio: false }
-    ];
-
-    let stream = null;
-    let lastErr = null;
-    for (const c of constraintsList) {
-      try {
-        stream = await navigator.mediaDevices.getUserMedia(c);
-        break;
-      } catch (e) {
-        lastErr = e;
-      }
-    }
-
-    if (!stream) {
-      tip.className = "badge-err";
-      tip.innerText = "❌ Gagal membuka kamera hadapan (" + (lastErr?.name || "Error") + "): " + (lastErr?.message || "");
-      return;
-    }
-
-    activeStream = stream;
-    video.srcObject = stream;
-    video.setAttribute("playsinline", "true");
-    video.setAttribute("webkit-playsinline", "true");
-    video.muted = true;
-    await video.play();
-
-    camReady = true;
-    tip.className = "badge-info";
-    tip.innerText = modelReady
-      ? "✅ Kamera hadapan & model wajah sedia."
-      : "⏳ Kamera hadapan aktif, memuatkan model wajah...";
-    updateSaveBtn();
-  }
-
-  async function loadModelsAndFrontCam() {
-    const tip = document.getElementById("modelLoadTip");
-    startFrontCameraOnly(false);
     try {
       await Promise.all([
         faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
         faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
         faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
       ]);
-      modelReady = true;
-      if (camReady) {
-        tip.className = "badge-info";
-        tip.innerText = "✅ Kamera hadapan & model wajah sedia.";
-      }
-      updateSaveBtn();
+      modelLoaded = true;
     } catch (e) {
-      tip.className = "badge-err";
-      tip.innerText = "❌ Gagal memuatkan model wajah: " + e.message;
+      tip.innerText = "❌ Model gagal: " + e.message;
     }
-  }
-
-  function updateSaveBtn() {
-    document.getElementById("btnSaveFace").disabled = !(modelReady && camReady);
-  }
-
-  async function extractFace(videoEl) {
-    const combos = [
-      { inputSize: 320, scoreThreshold: 0.3 },
-      { inputSize: 416, scoreThreshold: 0.25 },
-      { inputSize: 224, scoreThreshold: 0.35 }
-    ];
-    for (const opt of combos) {
-      try {
-        const det = await faceapi
-          .detectSingleFace(videoEl, new faceapi.TinyFaceDetectorOptions(opt))
-          .withFaceLandmarks()
-          .withFaceDescriptor();
-        if (det && det.descriptor) return det;
-      } catch (_) {}
+    if (camLoaded && modelLoaded) {
+      tip.innerText = "✅ Kamera & model sedia.";
+      document.getElementById("btnSave").disabled = false;
     }
-    return null;
   }
 
   async function saveFace() {
-    if (!modelReady || !camReady) return;
-    const code = document.getElementById("empDropdown").value || selectedStaffCode;
+    const code = document.getElementById("empSelect").value || selectedCode;
     const msg = document.getElementById("regMsg");
-    const btn = document.getElementById("btnSaveFace");
-    if (!code) {
-      msg.innerHTML = "<span style='color:#dc2626;'>Sila pilih pekerja dahulu.</span>";
-      return;
-    }
-
-    btn.disabled = true;
-    msg.innerHTML = "⏳ Sedang mengimbas wajah...";
-    const det = await extractFace(document.getElementById("adminVideo"));
-
+    if (!code) return;
+    msg.innerText = "⏳ Mengimbas...";
+    const det = await faceapi
+      .detectSingleFace(document.getElementById("vid"), new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.3 }))
+      .withFaceLandmarks()
+      .withFaceDescriptor();
     if (!det) {
-      msg.innerHTML = "<span style='color:#dc2626;'>❌ Wajah tidak jelas! Jarakkan sedikit kamera supaya seluruh muka kelihatan &amp; cuba lagi.</span>";
-      btn.disabled = false;
+      msg.innerText = "❌ Wajah tidak jelas, sila cuba lagi.";
       return;
     }
-
-    try {
-      const resp = await fetch(API_BASE, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "saveFace",
-          loginId: currentCred.id,
-          password: currentCred.pass,
-          staffCode: code,
-          descriptor: Array.from(det.descriptor)
-        })
-      });
-      const res = await resp.json();
-      if (res.success) {
-        msg.innerHTML = `<span style='color:#16a34a;'>✅ ${res.message}</span>`;
-        localStorage.removeItem("faceprint_emp_cache_v1");
-        await refreshEmployeesList(code);
-      } else {
-        msg.innerHTML = `<span style='color:#dc2626;'>❌ ${res.message}</span>`;
-      }
-    } catch (err) {
-      msg.innerHTML = `<span style='color:#dc2626;'>❌ Ralat rangkaian: ${err.message}</span>`;
+    const resp = await fetch(GAS_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "saveFace",
+        loginId: cred.id,
+        password: cred.pass,
+        staffCode: code,
+        descriptor: Array.from(det.descriptor)
+      })
+    });
+    const r = await resp.json();
+    msg.innerText = r.success ? "✅ " + r.message : "❌ " + r.message;
+    if (r.success) {
+      const target = emps.find(x => x.staffCode === code);
+      if (target) target.hasFace = true;
+      renderEmpList();
     }
-    btn.disabled = false;
   }
 
-  async function runMonthlyQuery() {
-    const month = document.getElementById("monthSelect").value;
-    const kw = document.getElementById("queryKeyword").value;
-    const out = document.getElementById("queryResult");
-    if (!month) {
-      out.innerHTML = "Tiada bulan dipilih.";
+  async function addEmp() {
+    const staffCode = document.getElementById("nCode").value.trim();
+    const name = document.getElementById("nName").value.trim();
+    const passport = document.getElementById("nPass").value.trim();
+    const group = document.getElementById("nGroup").value.trim();
+    const msg = document.getElementById("addMsg");
+    const resp = await fetch(GAS_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "addEmployee", loginId: cred.id, password: cred.pass, staffCode, name, passport, group })
+    });
+    const r = await resp.json();
+    msg.innerText = r.success ? "✅ " + r.message : "❌ " + r.message;
+    if (r.success) {
+      emps.push({ staffCode: r.staffCode, name: name.toUpperCase(), passport: passport.toUpperCase(), group: group || "Group A", hasFace: false });
+      selectedCode = r.staffCode;
+      renderEmpList();
+    }
+  }
+
+  async function searchLogs() {
+    const dateSheet = document.getElementById("qDate").value;
+    const group = document.getElementById("qGroup").value;
+    const keyword = document.getElementById("qKw").value.trim();
+    const out = document.getElementById("qOut");
+    if (!dateSheet) {
+      out.innerHTML = "Tiada tarikh.";
       return;
     }
-    out.innerHTML = "⏳ Mencari rekod...";
-
-    try {
-      const qs = new URLSearchParams({
-        action: "queryMonthly",
-        loginId: currentCred.id,
-        password: currentCred.pass,
-        monthTab: month,
-        keyword: kw,
-        t: String(Date.now())
-      });
-      const resp = await fetch(`${API_BASE}?${qs.toString()}`, { method: "GET" });
-      const res = await resp.json();
-      if (!res.success) {
-        out.innerHTML = "❌ " + res.message;
-        return;
-      }
-      if (!res.records || !res.records.length) {
-        out.innerHTML = "Tiada rekod ditemui.";
-        return;
-      }
-
-      let html = "";
-      res.records.forEach(rec => {
-        html += `<div style="margin-bottom:14px;"><b>${rec.staffCode} - ${rec.name}</b> (${rec.passport})`;
-        html += `<table><thead><tr><th>Tarikh</th><th>Masuk</th><th>Keluar</th><th>Lokasi</th></tr></thead><tbody>`;
-        if (!rec.days.length) {
-          html += `<tr><td colspan="4">Tiada rekod kehadiran pada bulan ini.</td></tr>`;
-        } else {
-          rec.days.forEach(d => {
-            html += `<tr><td>${d.date}</td><td>${d.inTime}</td><td>${d.outTime}</td><td>${d.location}</td></tr>`;
-          });
-        }
-        html += `</tbody></table></div>`;
-      });
-      out.innerHTML = html;
-    } catch (err) {
-      out.innerHTML = "❌ Ralat sambungan: " + err.message;
+    out.innerHTML = "⏳ Mencari...";
+    const qs = new URLSearchParams({ action: "queryDate", loginId: cred.id, password: cred.pass, dateSheet, group, keyword, t: Date.now() });
+    const r = await (await fetch(`${GAS_URL}?${qs}`)).json();
+    if (!r.success) {
+      out.innerHTML = "❌ " + r.message;
+      return;
     }
+    if (!r.records || !r.records.length) {
+      out.innerHTML = "Tiada rekod.";
+      return;
+    }
+    out.innerHTML = `<table><thead><tr><th>Staff Code</th><th>Name</th><th>Passport</th><th>Group</th><th>Masa Imbas</th><th>GPS</th></tr></thead><tbody>` +
+      r.records.map(x => `<tr><td>${x.staffCode}</td><td>${x.name}</td><td>${x.passport || "-"}</td><td>${x.group || "-"}</td><td>${x.times}</td><td>${x.address}</td></tr>`).join("") +
+      `</tbody></table>`;
   }
 </script>
 </body>
