@@ -65,7 +65,10 @@
 
 <script>
   const API_BASE = "/api";
-  const MODEL_URL = "https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@master/weights";
+  const MODEL_URLS = [
+    "https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@master/weights",
+    "https://raw.githubusercontent.com/justadudewhohacks/face-api.js/master/weights"
+  ];
   const CACHE_KEY = "faceprint_emp_cache_v1";
   const CACHE_TTL_MS = 12 * 60 * 60 * 1000;
 
@@ -163,49 +166,61 @@
     return Array.isArray(res.employees) ? res.employees : [];
   }
 
+  async function loadFaceModelsWithFallback() {
+    let lastErr = null;
+    for (const baseUrl of MODEL_URLS) {
+      try {
+        await Promise.all([
+          faceapi.nets.tinyFaceDetector.loadFromUri(baseUrl),
+          faceapi.nets.faceLandmark68Net.loadFromUri(baseUrl),
+          faceapi.nets.faceRecognitionNet.loadFromUri(baseUrl)
+        ]);
+        return;
+      } catch (e) {
+        lastErr = e;
+      }
+    }
+    throw lastErr || new Error("Semua sumber model gagal dimuatkan");
+  }
+
+  function applyEmployeeList(list, isFastCache) {
+    registeredEmployees = Array.isArray(list) ? list : [];
+    const modEl = document.getElementById("modelStatus");
+    if (registeredEmployees.length > 0) {
+      writeCachedEmployees(registeredEmployees);
+      modEl.className = "status-bar st-ok";
+      modEl.innerText = isFastCache
+        ? `✅ 2/3 Sistem Wajah Sedia (${registeredEmployees.length} wajah berdaftar · pantas)`
+        : `✅ 2/3 Sistem Wajah Sedia (${registeredEmployees.length} wajah berdaftar)`;
+    } else {
+      modEl.className = "status-bar st-wait";
+      modEl.innerText = "⚠️ 2/3 Belum ada wajah didaftarkan (Sila daftar di portal Admin)";
+    }
+    updateButtons();
+  }
+
   async function initFaceAndDB() {
     const modEl = document.getElementById("modelStatus");
     modEl.className = "status-bar st-wait";
     modEl.innerText = "⏳ 2/3 Memuatkan sistem pengecaman wajah...";
 
     try {
-      await Promise.all([
-        faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
-        faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
-        faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
-      ]);
+      await loadFaceModelsWithFallback();
 
       const cached = readCachedEmployees();
       if (cached && cached.length > 0) {
-        registeredEmployees = cached;
         isModelOk = true;
-        modEl.className = "status-bar st-ok";
-        modEl.innerText = `✅ 2/3 Sistem Wajah Sedia (${registeredEmployees.length} wajah berdaftar · pantas)`;
-        updateButtons();
+        applyEmployeeList(cached, true);
 
         fetchEmployeesFromServer().then(latest => {
-          if (latest.length > 0) {
-            registeredEmployees = latest;
-            writeCachedEmployees(latest);
-            modEl.innerText = `✅ 2/3 Sistem Wajah Sedia (${registeredEmployees.length} wajah berdaftar)`;
-          }
+          applyEmployeeList(latest, false);
         }).catch(() => {});
         return;
       }
 
       const latest = await fetchEmployeesFromServer();
       isModelOk = true;
-      if (latest.length > 0) {
-        registeredEmployees = latest;
-        writeCachedEmployees(latest);
-        modEl.className = "status-bar st-ok";
-        modEl.innerText = `✅ 2/3 Sistem Wajah Sedia (${registeredEmployees.length} wajah berdaftar)`;
-      } else {
-        registeredEmployees = [];
-        modEl.className = "status-bar st-wait";
-        modEl.innerText = "⚠️ 2/3 Belum ada wajah didaftarkan (Sila daftar di portal Admin)";
-      }
-      updateButtons();
+      applyEmployeeList(latest, false);
     } catch (e) {
       modEl.className = "status-bar st-err";
       modEl.innerHTML = `❌ Gagal memuatkan model/data (${e.message}).<br><button class="btn-retry" onclick="initFaceAndDB()">🔄 Muat Semula</button>`;
