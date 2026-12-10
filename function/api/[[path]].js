@@ -84,7 +84,19 @@ async function syncToGoogleSheet(env) {
       employees: employees
     })
   });
-  const data = await resp.json();
+
+  const rawText = await resp.text();
+  if (!resp.ok) {
+    return { success: false, message: `GAS HTTP ${resp.status}: ${rawText.slice(0, 120)}` };
+  }
+
+  let data;
+  try {
+    data = JSON.parse(rawText);
+  } catch (_) {
+    return { success: false, message: `GAS mengembalikan format bukan JSON: ${rawText.slice(0, 120)}` };
+  }
+
   if (data.success && Array.isArray(data.syncedIds) && data.syncedIds.length > 0) {
     const placeholders = data.syncedIds.map(() => "?").join(",");
     await env.DB
@@ -92,7 +104,11 @@ async function syncToGoogleSheet(env) {
       .bind(...data.syncedIds)
       .run();
   }
-  return { success: Boolean(data.success), syncedCount: (data.syncedIds || []).length };
+  return {
+    success: Boolean(data.success),
+    syncedCount: (data.syncedIds || []).length,
+    message: data.message || ""
+  };
 }
 
 export async function onRequest(context) {
