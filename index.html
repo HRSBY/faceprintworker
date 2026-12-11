@@ -54,7 +54,6 @@
   const MODEL_URL = "https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@master/weights";
   const CACHE_KEY = "fast_face_emp_v1";
 
-  // 严格防误认门槛：欧氏距离阈值 + 第一名与第二名最小距离差 + 活体微动作辅助校验
   const MATCH_THRESHOLD = 0.52;
   const MIN_MARGIN_TO_SECOND = 0.06;
 
@@ -159,7 +158,6 @@
     );
   }
 
-  // 连续采样 2 帧并检测轻微头部/五官变化，降低静态照片误过风险
   async function captureLiveDescriptor() {
     const videoEl = document.getElementById("video");
     const opts = new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.35 });
@@ -178,7 +176,6 @@
     const box2 = det2.detection.box;
     const areaRatio = (box2.width * box2.height) / Math.max(1, box1.width * box1.height);
 
-    // 若两帧完全静止且尺寸无任何微变，可能是静止照片，提示轻微眨眼或微动
     if (shiftPx < 1.2 && Math.abs(areaRatio - 1) < 0.004) {
       return { error: "⚠️ Sila berkelip mata atau gerakkan wajah sedikit (jangan guna gambar pegun)." };
     }
