@@ -36,7 +36,7 @@
 <div class="wrap">
   <div id="stCam" class="st wait">⏳ Kamera...</div>
   <div id="stFace" class="st wait">⏳ Model &amp; data wajah...</div>
-  <div id="stGps" class="st wait">📍 GPS...</div>
+  <div id="stGps" class="st wait">📍 Alamat...</div>
 
   <div class="cam-box">
     <video id="video" autoplay muted playsinline></video>
@@ -132,14 +132,14 @@
     const el = document.getElementById("stGps");
     if (!navigator.geolocation) {
       el.className = "st err";
-      el.innerText = "❌ Tiada GPS";
+      el.innerText = "❌ Lokasi tidak disokong";
       return;
     }
     navigator.geolocation.watchPosition(
       pos => {
         coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
         el.className = "st ok";
-        el.innerText = `✅ GPS (${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)})`;
+        el.innerText = "✅ Alamat sedia dikesan";
         checkReady();
       },
       err => {
@@ -203,10 +203,9 @@
         resBox.innerHTML = `
           <div style="font-weight:800;font-size:16px;color:#047857;">✅ BERJAYA DIREKOD (${r.clockType})!</div>
           <div><b>Staff Code:</b> ${r.staffCode} | <b>Nama:</b> ${r.name} | <b>Passport:</b> ${r.passport || "-"}</div>
-          <div><b>Group:</b> ${r.group || "-"} | <b>Partition:</b> ${r.partition || "-"}</div>
-          <div><b>Tarikh:</b> ${r.date} | <b>Masa Ini:</b> ${r.time}</div>
-          <div><b>Semua Masa (${r.clockType}) Hari Ini:</b> ${r.allTimes}</div>
-          <div><b>Lokasi GPS:</b> ${r.address}</div>
+          <div><b>Bulan (Sheet):</b> ${r.monthSheet || "-"} | <b>Tarikh:</b> ${r.date} | <b>Masa Ini:</b> ${r.time}</div>
+          <div><b>Semua Masa Hari Ini:</b> ${r.allTimes}</div>
+          <div><b>Alamat:</b> ${r.address}</div>
         `;
       } else {
         resBox.innerHTML = `<b style='color:#dc2626'>❌ ${r.message}</b>`;
