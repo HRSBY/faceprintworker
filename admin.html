@@ -68,7 +68,7 @@
       <select id="empSelect" onchange="pickCode(this.value)"></select>
 
       <video id="vid" autoplay muted playsinline></video>
-      <button id="btnSave" class="btn btn-green" onclick="saveFace()" disabled>💾 Imbas &amp; Simpan Wajah</button>
+      <button id="btnSave" class="btn btn-green" onclick="saveFace()" disabled>💾 Imbas &amp; Simpan Wajah (3 Sampel)</button>
       <div id="regMsg" style="margin-top:8px;font-weight:700;"></div>
 
       <hr style="margin:16px 0;border:none;border-top:1px solid #e2e8f0;">
@@ -206,19 +206,36 @@
     }
   }
 
+  // 连续采集 3 次清晰特征并取平均，提高刚录入时的识别稳定性
   async function saveFace() {
     const code = document.getElementById("empSelect").value || selectedCode;
     const msg = document.getElementById("regMsg");
     if (!code) return;
-    msg.innerText = "⏳ Mengimbas...";
-    const det = await faceapi
-      .detectSingleFace(document.getElementById("vid"), new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.3 }))
-      .withFaceLandmarks()
-      .withFaceDescriptor();
-    if (!det) {
-      msg.innerText = "❌ Wajah tidak jelas, sila cuba lagi.";
-      return;
+    msg.innerText = "⏳ Mengimbas 3 sampel wajah, sila kekal menghadap kamera...";
+
+    const samples = [];
+    const opts = new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.35 });
+    for (let s = 0; s < 3; s++) {
+      const det = await faceapi
+        .detectSingleFace(document.getElementById("vid"), opts)
+        .withFaceLandmarks()
+        .withFaceDescriptor();
+      if (!det) {
+        msg.innerText = `❌ Sampel ${s + 1}/3 tidak jelas, sila pastikan cahaya terang & wajah lurus.`;
+        return;
+      }
+      samples.push(det.descriptor);
+      if (s < 2) await new Promise(r => setTimeout(r, 250));
     }
+
+    const dim = samples[0].length;
+    const meanDesc = new Array(dim).fill(0);
+    for (let i = 0; i < dim; i++) {
+      let sum = 0;
+      for (const sp of samples) sum += sp[i];
+      meanDesc[i] = sum / samples.length;
+    }
+
     const resp = await fetch(GAS_URL, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -227,7 +244,7 @@
         loginId: cred.id,
         password: cred.pass,
         staffCode: code,
-        descriptor: Array.from(det.descriptor)
+        descriptor: meanDesc
       })
     });
     const r = await resp.json();
