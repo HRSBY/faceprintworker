@@ -11,7 +11,7 @@
     .top { background: #1e293b; color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
     .top h1 { margin: 0; font-size: 15px; }
     .top a { color: #38bdf8; text-decoration: none; font-size: 13px; font-weight: 700; }
-    .wrap { max-width: 620px; margin: 14px auto; padding: 0 14px; }
+    .wrap { max-width: 640px; margin: 14px auto; padding: 0 14px; }
     .card { background: #fff; border-radius: 12px; padding: 15px; margin-bottom: 14px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
     .hidden { display: none !important; }
     label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
@@ -86,8 +86,10 @@
     </div>
 
     <div id="pFind" class="card hidden">
-      <label>Pilih Partition (Bulan_Group)</label>
-      <select id="qPartition"></select>
+      <label>Pilih Bulan (Sheet YYYY-MM)</label>
+      <select id="qMonth"></select>
+      <label>Kumpulan (Group)</label>
+      <select id="qGroup"></select>
       <label>Tarikh Spesifik (Pilihan, DD/MM/YYYY)</label>
       <input id="qDate" placeholder="Contoh: 10/12/2026 (kosongkan untuk semua hari)">
       <label>Carian (Staff Code / Nama / Passport)</label>
@@ -135,9 +137,10 @@
 
       const groups = r.groups && r.groups.length ? r.groups : ["Group A"];
       document.getElementById("groupFilter").innerHTML = `<option value="ALL">Semua Group</option>` + groups.map(g => `<option value="${g}">${g}</option>`).join("");
-      document.getElementById("qPartition").innerHTML = (r.partitionSheets && r.partitionSheets.length)
-        ? r.partitionSheets.map(d => `<option value="${d}">${d}</option>`).join("")
-        : `<option value="">Tiada partition rekod</option>`;
+      document.getElementById("qGroup").innerHTML = `<option value="ALL">Semua Group</option>` + groups.map(g => `<option value="${g}">${g}</option>`).join("");
+      document.getElementById("qMonth").innerHTML = (r.monthSheets && r.monthSheets.length)
+        ? r.monthSheets.map(d => `<option value="${d}">${d}</option>`).join("")
+        : `<option value="">Tiada rekod bulan</option>`;
 
       renderEmpList();
       startCamAndModel();
@@ -257,20 +260,22 @@
   }
 
   async function searchLogs() {
-    const partitionSheet = document.getElementById("qPartition").value;
+    const monthSheet = document.getElementById("qMonth").value;
+    const groupFilter = document.getElementById("qGroup").value;
     const dateFilter = document.getElementById("qDate").value.trim();
     const keyword = document.getElementById("qKw").value.trim();
     const out = document.getElementById("qOut");
-    if (!partitionSheet) {
-      out.innerHTML = "Tiada partition dipilih.";
+    if (!monthSheet) {
+      out.innerHTML = "Tiada bulan dipilih.";
       return;
     }
     out.innerHTML = "⏳ Mencari...";
     const qs = new URLSearchParams({
-      action: "queryPartition",
+      action: "queryMatrix",
       loginId: cred.id,
       password: cred.pass,
-      partitionSheet,
+      monthSheet,
+      groupFilter,
       dateFilter,
       keyword,
       t: Date.now()
@@ -284,9 +289,20 @@
       out.innerHTML = "Tiada rekod.";
       return;
     }
-    out.innerHTML = `<table><thead><tr><th>Tarikh</th><th>Staff Code</th><th>Name</th><th>Passport</th><th>Group</th><th>Jenis</th><th>Masa Imbas</th><th>GPS</th></tr></thead><tbody>` +
-      r.records.map(x => `<tr><td>${x.date}</td><td>${x.staffCode}</td><td>${x.name}</td><td>${x.passport || "-"}</td><td>${x.group || "-"}</td><td>${x.clockType}</td><td>${x.times}</td><td>${x.address}</td></tr>`).join("") +
-      `</tbody></table>`;
+    let html = "";
+    r.records.forEach(rec => {
+      html += `<div style="margin-top:12px;"><b>${rec.staffCode} - ${rec.name}</b> (${rec.passport || "-"} · ${rec.group})</div>`;
+      html += `<table><thead><tr><th>Tarikh</th><th>Masa Imbas</th><th>Alamat</th></tr></thead><tbody>`;
+      if (!rec.entries || !rec.entries.length) {
+        html += `<tr><td colspan="3">Tiada rekod padanan.</td></tr>`;
+      } else {
+        rec.entries.forEach(en => {
+          html += `<tr><td>${en.date}</td><td>${en.timesText}</td><td>${en.address}</td></tr>`;
+        });
+      }
+      html += `</tbody></table>`;
+    });
+    out.innerHTML = html;
   }
 </script>
 </body>
